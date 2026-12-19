@@ -31,8 +31,6 @@ import com.danielealbano.androidremotecontrolmcp.ui.screens.settings.geofenceDes
 import com.danielealbano.androidremotecontrolmcp.ui.viewmodels.ArcTunnelViewModel
 import com.danielealbano.androidremotecontrolmcp.ui.viewmodels.ChannelViewModel
 import com.danielealbano.androidremotecontrolmcp.ui.viewmodels.MainViewModel
-import com.danielealbano.androidremotecontrolmcp.ui.viewmodels.PairingViewModel
-import com.danielealbano.androidremotecontrolmcp.ui.viewmodels.RegisterViewModel
 
 @Composable
 fun SettingsScreen(
@@ -50,10 +48,6 @@ fun SettingsScreen(
     viewModel: MainViewModel = hiltViewModel(),
     channelViewModel: ChannelViewModel = hiltViewModel(),
     arcTunnelViewModel: ArcTunnelViewModel = hiltViewModel(),
-    // Outside the NavHost: inside, each return to the index makes a new back stack entry and so a new ViewModel,
-    // while the old one lives on until the activity ends
-    pairingViewModel: PairingViewModel = hiltViewModel(),
-    registerViewModel: RegisterViewModel = hiltViewModel(),
 ) {
     val navController = rememberNavController()
 
@@ -76,8 +70,6 @@ fun SettingsScreen(
                 onNavigate = { navController.navigate(it) },
                 viewModel = viewModel,
                 arcTunnelViewModel = arcTunnelViewModel,
-                pairingViewModel = pairingViewModel,
-                registerViewModel = registerViewModel,
             )
         }
         composable(SettingsRoute.General.route) {

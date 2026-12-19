@@ -2,8 +2,6 @@
 
 package com.danielealbano.androidremotecontrolmcp.ui.screens.settings
 
-import android.content.ClipData
-import android.widget.Toast
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -35,12 +33,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.ClipEntry
-import androidx.compose.ui.platform.LocalClipboard
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -52,15 +46,11 @@ import com.danielealbano.androidremotecontrolmcp.data.model.TunnelProviderType
 import com.danielealbano.androidremotecontrolmcp.ui.components.BatteryOptimizationCard
 import com.danielealbano.androidremotecontrolmcp.ui.components.CalloutCard
 import com.danielealbano.androidremotecontrolmcp.ui.components.PrivacyModeCard
-import com.danielealbano.androidremotecontrolmcp.ui.components.RegisterWithSection
 import com.danielealbano.androidremotecontrolmcp.ui.components.TopBarTitle
 import com.danielealbano.androidremotecontrolmcp.ui.navigation.SettingsRoute
 import com.danielealbano.androidremotecontrolmcp.ui.viewmodels.ArcTunnelViewModel
 import com.danielealbano.androidremotecontrolmcp.ui.viewmodels.MainViewModel
-import com.danielealbano.androidremotecontrolmcp.ui.viewmodels.PairingViewModel
 import com.danielealbano.androidremotecontrolmcp.ui.viewmodels.PrivacyViewModel
-import com.danielealbano.androidremotecontrolmcp.ui.viewmodels.RegisterViewModel
-import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -70,8 +60,6 @@ fun SettingsIndexScreen(
     viewModel: MainViewModel = hiltViewModel(),
     privacyViewModel: PrivacyViewModel = hiltViewModel(),
     arcTunnelViewModel: ArcTunnelViewModel = hiltViewModel(),
-    pairingViewModel: PairingViewModel = hiltViewModel(),
-    registerViewModel: RegisterViewModel = hiltViewModel(),
 ) {
     Column(modifier = modifier.fillMaxSize()) {
         TopAppBar(
@@ -88,11 +76,6 @@ fun SettingsIndexScreen(
                 viewModel = viewModel,
                 arcTunnelViewModel = arcTunnelViewModel,
                 onNavigate = onNavigate,
-            )
-            PairingSection(
-                viewModel = viewModel,
-                pairingViewModel = pairingViewModel,
-                registerViewModel = registerViewModel,
             )
             BatteryAndPrivacySection(
                 viewModel = viewModel,
@@ -131,56 +114,6 @@ private fun NetworkAccessSection(
                 viewModel.updateTunnelProvider(TunnelProviderType.CLOUDFLARE)
                 onNavigate(SettingsRoute.Tunnel.route)
             },
-        )
-    }
-}
-
-@Composable
-private fun PairingSection(
-    viewModel: MainViewModel,
-    pairingViewModel: PairingViewModel,
-    registerViewModel: RegisterViewModel,
-) {
-    val context = LocalContext.current
-    val clipboard = LocalClipboard.current
-    val scope = rememberCoroutineScope()
-    val serverConfig by viewModel.serverConfig.collectAsStateWithLifecycle()
-    val serverStatus by viewModel.serverStatus.collectAsStateWithLifecycle()
-    val tunnelStatus by viewModel.tunnelStatus.collectAsStateWithLifecycle()
-    val pairingCode by pairingViewModel.pairingCode.collectAsStateWithLifecycle()
-    val registerCardDismissed by viewModel.registerCardDismissed.collectAsStateWithLifecycle()
-    val registerFlow by registerViewModel.flow.collectAsStateWithLifecycle()
-    val copiedToClipboardMessage = stringResource(R.string.copied_to_clipboard)
-    val pairingCodeClipLabel = stringResource(R.string.connection_info_pairing_code)
-    val pairingAllowed =
-        (serverConfig.bearerTokenEnabled || serverConfig.oauthEnabled) &&
-            serverStatus is ServerStatus.Running
-    if (registerCardDismissed && !pairingAllowed) return
-    Column(
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        RegisterWithSection(
-            serverConfig = serverConfig,
-            tunnelStatus = tunnelStatus,
-            serverStatus = serverStatus,
-            dismissed = registerCardDismissed,
-            flow = registerFlow,
-            linkCode = pairingCode?.code,
-            ensurePairingCode = pairingViewModel::ensureCode,
-            pairingAllowed = pairingAllowed,
-            pairingCode = pairingCode?.takeIf { pairingAllowed },
-            onCopyPairingCode = { value ->
-                scope.launch {
-                    clipboard.setClipEntry(ClipEntry(ClipData.newPlainText(pairingCodeClipLabel, value)))
-                    Toast.makeText(context, copiedToClipboardMessage, Toast.LENGTH_SHORT).show()
-                }
-            },
-            onRefreshPairingCode = { pairingViewModel.refresh() },
-            onDismiss = viewModel::dismissRegisterCard,
-            onRegister = registerViewModel::register,
-            onConfirm = registerViewModel::confirm,
-            onClose = registerViewModel::close,
         )
     }
 }

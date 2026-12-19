@@ -2,7 +2,10 @@
 
 package com.danielealbano.androidremotecontrolmcp.ui.components
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -13,11 +16,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ElevatedCard
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -196,6 +201,8 @@ fun ConnectionInfoCard(
     serverStatus: ServerStatus = ServerStatus.Stopped,
     tunnelStatus: TunnelStatus = TunnelStatus.Disconnected,
     onShare: (String) -> Unit = {},
+    registerState: RegisterCardState? = null,
+    onRegister: (RegisterTarget) -> Unit = {},
     renewal: ArcTunnelRenewalState = ArcTunnelRenewalState.Idle,
     onCancelRenewal: () -> Unit = {},
     onRetryRenewal: () -> Unit = {},
@@ -311,6 +318,63 @@ fun ConnectionInfoCard(
                         modifier = Modifier.padding(start = 4.dp),
                     )
                 }
+            }
+
+            if (registerState != null) {
+                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
+                RegisterDaiSection(registerState = registerState, onRegister = onRegister)
+            }
+        }
+    }
+}
+
+/** The "Pair with bigt.ai" action below the connection rows: opens bigt.ai's Mobile page with the tunnel base URL. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun RegisterDaiSection(
+    registerState: RegisterCardState,
+    onRegister: (RegisterTarget) -> Unit,
+) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(
+            imageVector = Icons.Default.Link,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.width(12.dp))
+        Text(
+            text = stringResource(R.string.register_dai_card_title),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+    }
+    val body =
+        registerState.hintsRes
+            .map { stringResource(it) }
+            .joinToString("\n")
+            .ifEmpty { null }
+    if (body != null) {
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text = body,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    if (registerState is RegisterCardState.TunnelEnabled) {
+        Spacer(Modifier.height(4.dp))
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+        ) {
+            val target = RegisterTarget.DAI
+            val label = stringResource(target.labelRes)
+            val description = stringResource(target.descriptionRes, label)
+            TextButton(
+                onClick = { onRegister(target) },
+                modifier = Modifier.semantics { contentDescription = description },
+            ) {
+                Text(text = label)
             }
         }
     }

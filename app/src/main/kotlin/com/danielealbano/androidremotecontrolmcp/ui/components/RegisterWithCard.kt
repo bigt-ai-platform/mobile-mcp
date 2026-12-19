@@ -19,58 +19,26 @@ import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.Clipboard
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
 import com.danielealbano.androidremotecontrolmcp.R
-import com.danielealbano.androidremotecontrolmcp.data.model.ServerConfig
-import com.danielealbano.androidremotecontrolmcp.data.model.ServerStatus
-import com.danielealbano.androidremotecontrolmcp.data.model.TunnelStatus
-import com.danielealbano.androidremotecontrolmcp.mcp.pairing.PairingCode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * The Settings pairing section: one card with the "Pair with bigt.ai" option (unless [dismissed]) and the active
- * short [pairingCode], or no card when neither applies, with the dialog of the [flow] a tap started ([onRegister],
- * [onConfirm], [onClose]). Once the flow is [RegisterFlowState.Ready], bigt.ai's Mobile page opens and pairs the phone
- * automatically with the active [linkCode] (issued by [ensurePairingCode] when none is active).
+ * Hosts the dialog of the [flow] a tap on a pairing button started ([onConfirm], [onClose]). Once the flow is
+ * [RegisterFlowState.Ready], bigt.ai's Mobile page opens and pairs the phone automatically with the active [linkCode]
+ * (issued by [ensurePairingCode] when none is active).
  */
 @Composable
-fun RegisterWithSection(
-    serverConfig: ServerConfig,
-    tunnelStatus: TunnelStatus,
-    serverStatus: ServerStatus,
-    dismissed: Boolean,
+fun RegisterFlowHost(
     flow: RegisterFlowState?,
+    deviceSlug: String,
     linkCode: String?,
     ensurePairingCode: () -> String?,
-    pairingAllowed: Boolean,
-    pairingCode: PairingCode?,
-    onCopyPairingCode: (String) -> Unit,
-    onRefreshPairingCode: () -> Unit,
-    onDismiss: () -> Unit,
-    onRegister: (RegisterTarget) -> Unit,
     onConfirm: () -> Unit,
     onClose: () -> Unit,
 ) {
     val context = LocalContext.current
     val clipboard = LocalClipboard.current
-    val registerState =
-        if (dismissed) {
-            null
-        } else {
-            RegisterLinks.cardState(serverConfig, tunnelStatus, serverStatus, oauthRequired = false)
-        }
-    if (registerState != null || pairingAllowed) {
-        PairingCard(
-            registerState = registerState,
-            pairingAllowed = pairingAllowed,
-            pairingCode = pairingCode,
-            onRegister = onRegister,
-            onDismissRegister = onDismiss,
-            onCopyCode = onCopyPairingCode,
-            onRefreshCode = onRefreshPairingCode,
-        )
-    }
     RegisterFlowDialog(flow = flow, onConfirm = onConfirm, onClose = onClose)
     if (flow is RegisterFlowState.Ready) {
         LaunchedEffect(flow) {
@@ -85,7 +53,7 @@ fun RegisterWithSection(
                 pairingCode = code,
                 deviceName = { phoneName(context) },
             ) {
-                RegisterLinks.connectorName(serverConfig.deviceSlug, phoneName(context))
+                RegisterLinks.connectorName(deviceSlug, phoneName(context))
             }
             onClose()
         }
