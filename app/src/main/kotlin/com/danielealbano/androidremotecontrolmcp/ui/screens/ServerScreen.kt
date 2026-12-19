@@ -209,6 +209,8 @@ fun ServerScreen(
                     }
                 },
                 onRefreshPairingCode = pairingViewModel::refresh,
+                registerState = registerState,
+                onRegister = registerViewModel::register,
                 onShare = { text ->
                     val intent =
                         Intent(Intent.ACTION_SEND).apply {
