@@ -58,6 +58,7 @@ import com.danielealbano.androidremotecontrolmcp.ui.viewmodels.ArcTunnelViewMode
 import com.danielealbano.androidremotecontrolmcp.ui.viewmodels.ChannelViewModel
 import com.danielealbano.androidremotecontrolmcp.ui.viewmodels.LogsViewModel
 import com.danielealbano.androidremotecontrolmcp.ui.viewmodels.MainViewModel
+import com.danielealbano.androidremotecontrolmcp.ui.viewmodels.PairingViewModel
 import com.danielealbano.androidremotecontrolmcp.utils.NetworkUtils
 import com.danielealbano.androidremotecontrolmcp.utils.PermissionUtils
 import kotlinx.coroutines.launch
@@ -72,6 +73,7 @@ fun ServerScreen(
     channelViewModel: ChannelViewModel = hiltViewModel(),
     arcTunnelViewModel: ArcTunnelViewModel = hiltViewModel(),
     arcTunnelRenewalViewModel: ArcTunnelRenewalViewModel = hiltViewModel(),
+    pairingViewModel: PairingViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
     val clipboard = LocalClipboard.current
@@ -94,10 +96,15 @@ fun ServerScreen(
     val ctAlert by arcTunnelViewModel.ctAlert.collectAsStateWithLifecycle()
     val tunnelServiceProblem by arcTunnelViewModel.serviceProblem.collectAsStateWithLifecycle()
     val renewal by arcTunnelRenewalViewModel.renewal.collectAsStateWithLifecycle()
+    val pairingCode by pairingViewModel.pairingCode.collectAsStateWithLifecycle()
 
     val deviceIp = remember(context) { NetworkUtils.getDeviceIpAddress(context) }
     val copiedToClipboardMessage = stringResource(R.string.copied_to_clipboard)
     val serverDetailsClipLabel = stringResource(R.string.server_details_clip_label)
+    val pairingCodeClipLabel = stringResource(R.string.connection_info_pairing_code)
+    val pairingAllowed =
+        (serverConfig.bearerTokenEnabled || serverConfig.oauthEnabled) &&
+            serverStatus is ServerStatus.Running
     var showChannelNotConfiguredDialog by remember { mutableStateOf(false) }
 
     Column(modifier = modifier.fillMaxSize()) {
@@ -174,7 +181,8 @@ fun ServerScreen(
                 ipAddress = deviceIp,
                 port = serverConfig.port,
                 httpsEnabled = serverConfig.httpsEnabled,
-                bearerToken = serverConfig.bearerToken,
+                pairingAllowed = pairingAllowed,
+                pairingCode = pairingCode?.takeIf { pairingAllowed },
                 tunnelEnabled = serverConfig.tunnelEnabled,
                 serverStatus = serverStatus,
                 tunnelStatus = tunnelStatus,
@@ -188,6 +196,13 @@ fun ServerScreen(
                         Toast.makeText(context, copiedToClipboardMessage, Toast.LENGTH_SHORT).show()
                     }
                 },
+                onCopyPairingCode = { code ->
+                    scope.launch {
+                        clipboard.setClipEntry(ClipEntry(ClipData.newPlainText(pairingCodeClipLabel, code)))
+                        Toast.makeText(context, copiedToClipboardMessage, Toast.LENGTH_SHORT).show()
+                    }
+                },
+                onRefreshPairingCode = pairingViewModel::refresh,
                 onShare = { text ->
                     val intent =
                         Intent(Intent.ACTION_SEND).apply {

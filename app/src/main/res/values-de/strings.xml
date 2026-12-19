@@ -453,11 +453,13 @@
     <string name="connection_info_ip">IP-Adresse</string>
     <string name="connection_info_port">Port</string>
     <string name="connection_info_token">Token</string>
+    <string name="connection_info_pairing_code">Kopplungscode</string>
     <string name="connection_info_copy_all">Alles kopieren</string>
     <string name="connection_info_share">Teilen</string>
     <string name="connection_text_url">URL: %1$s</string>
     <string name="connection_text_tunnel">Tunnel: %1$s</string>
     <string name="connection_text_bearer_token">Bearer-Token: %1$s</string>
+    <string name="connection_text_pairing_code">Kopplungscode: %1$s</string>
     <string name="storage_locations_description">Füge Speicherorte hinzu, um Dateivorgänge über MCP-Tools zu ermöglichen. Jeder Speicherort gewährt Zugriff auf ein von dir ausgewähltes Verzeichnis.</string>
     <string name="storage_location_no_locations">Keine Speicherorte hinzugefügt. Tippe auf +, um einen hinzuzufügen.</string>
     <string name="storage_location_add_button">Speicherort hinzufügen</string>

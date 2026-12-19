@@ -457,11 +457,13 @@
     <string name="connection_info_ip">عنوان IP</string>
     <string name="connection_info_port">المنفذ</string>
     <string name="connection_info_token">الرمز</string>
+    <string name="connection_info_pairing_code">رمز الاقتران</string>
     <string name="connection_info_copy_all">نسخ الكل</string>
     <string name="connection_info_share">مشاركة</string>
     <string name="connection_text_url">URL: %1$s</string>
     <string name="connection_text_tunnel">النفق: %1$s</string>
     <string name="connection_text_bearer_token">الرمز المميز لحامله: %1$s</string>
+    <string name="connection_text_pairing_code">رمز الاقتران: %1$s</string>
     <string name="storage_locations_description">أضف مواقع تخزين لتمكين عمليات الملفات عبر أدوات MCP. يمنح كل موقع وصولًا إلى دليل تختاره.</string>
     <string name="storage_location_no_locations">لم تُضف مواقع تخزين. انقر + لإضافة واحد.</string>
     <string name="storage_location_add_button">إضافة موقع تخزين</string>

@@ -452,11 +452,13 @@
     <string name="connection_info_ip">IP 地址</string>
     <string name="connection_info_port">端口</string>
     <string name="connection_info_token">令牌</string>
+    <string name="connection_info_pairing_code">配对码</string>
     <string name="connection_info_copy_all">全部复制</string>
     <string name="connection_info_share">分享</string>
     <string name="connection_text_url">URL：%1$s</string>
     <string name="connection_text_tunnel">隧道：%1$s</string>
     <string name="connection_text_bearer_token">不记名令牌：%1$s</string>
+    <string name="connection_text_pairing_code">配对码：%1$s</string>
     <string name="storage_locations_description">添加存储位置，即可通过 MCP 工具执行文件操作。每个位置都会授予对您所选目录的访问权限。</string>
     <string name="storage_location_no_locations">尚未添加存储位置。点按 + 即可添加。</string>
     <string name="storage_location_add_button">添加存储位置</string>

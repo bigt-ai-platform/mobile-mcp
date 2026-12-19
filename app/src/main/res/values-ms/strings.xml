@@ -452,11 +452,13 @@
     <string name="connection_info_ip">Alamat IP</string>
     <string name="connection_info_port">Port</string>
     <string name="connection_info_token">Token</string>
+    <string name="connection_info_pairing_code">Kod pemasangan</string>
     <string name="connection_info_copy_all">Salin Semua</string>
     <string name="connection_info_share">Kongsi</string>
     <string name="connection_text_url">URL: %1$s</string>
     <string name="connection_text_tunnel">Terowong: %1$s</string>
     <string name="connection_text_bearer_token">Token Pembawa: %1$s</string>
+    <string name="connection_text_pairing_code">Kod pemasangan: %1$s</string>
     <string name="storage_locations_description">Tambah lokasi storan untuk mendayakan operasi fail melalui alat MCP. Setiap lokasi memberikan akses kepada direktori yang anda pilih.</string>
     <string name="storage_location_no_locations">Tiada lokasi storan ditambah. Ketik + untuk menambah satu.</string>
     <string name="storage_location_add_button">Tambah Lokasi Storan</string>

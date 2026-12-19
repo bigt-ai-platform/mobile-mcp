@@ -453,11 +453,13 @@
     <string name="connection_info_ip">IP అడ్రస్</string>
     <string name="connection_info_port">పోర్ట్</string>
     <string name="connection_info_token">టోకెన్</string>
+    <string name="connection_info_pairing_code">పెయిరింగ్ కోడ్</string>
     <string name="connection_info_copy_all">అన్నీ కాపీ చేయి</string>
     <string name="connection_info_share">షేర్ చేయి</string>
     <string name="connection_text_url">URL: %1$s</string>
     <string name="connection_text_tunnel">టన్నెల్: %1$s</string>
     <string name="connection_text_bearer_token">బేరర్ టోకెన్: %1$s</string>
+    <string name="connection_text_pairing_code">పెయిరింగ్ కోడ్: %1$s</string>
     <string name="storage_locations_description">MCP టూల్స్ ద్వారా ఫైల్ కార్యకలాపాలను ప్రారంభించడానికి స్టోరేజ్ లొకేషన్‌లను జోడించండి. ప్రతి లొకేషన్ మీరు ఎంచుకున్న డైరెక్టరీకి యాక్సెస్ ఇస్తుంది.</string>
     <string name="storage_location_no_locations">స్టోరేజ్ లొకేషన్‌లు ఏవీ జోడించలేదు. ఒకదాన్ని జోడించడానికి + నొక్కండి.</string>
     <string name="storage_location_add_button">స్టోరేజ్ లొకేషన్ జోడించు</string>

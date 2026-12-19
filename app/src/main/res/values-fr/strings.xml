@@ -454,11 +454,13 @@
     <string name="connection_info_ip">Adresse IP</string>
     <string name="connection_info_port">Port</string>
     <string name="connection_info_token">Jeton</string>
+    <string name="connection_info_pairing_code">Code d\'appairage</string>
     <string name="connection_info_copy_all">Tout copier</string>
     <string name="connection_info_share">Partager</string>
     <string name="connection_text_url">URL : %1$s</string>
     <string name="connection_text_tunnel">Tunnel : %1$s</string>
     <string name="connection_text_bearer_token">Jeton de support : %1$s</string>
+    <string name="connection_text_pairing_code">Code d\'appairage : %1$s</string>
     <string name="storage_locations_description">Ajoutez des emplacements de stockage pour permettre les opérations sur les fichiers via les outils MCP. Chaque emplacement donne accès à un répertoire de votre choix.</string>
     <string name="storage_location_no_locations">Aucun emplacement de stockage ajouté. Appuyez sur + pour en ajouter un.</string>
     <string name="storage_location_add_button">Ajouter un emplacement</string>

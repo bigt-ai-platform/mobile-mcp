@@ -19,7 +19,7 @@ private val ENGLISH_FORMATS =
     ConnectionStringFormats(
         url = EnglishStrings.text("connection_text_url"),
         tunnel = EnglishStrings.text("connection_text_tunnel"),
-        bearerToken = EnglishStrings.text("connection_text_bearer_token"),
+        pairingCode = EnglishStrings.text("connection_text_pairing_code"),
     )
 
 /**
@@ -70,7 +70,7 @@ class ConnectionInfoCardTest {
             buildConnectionString(
                 serverUrl = "http://127.0.0.1:8080/mcp",
                 tunnelEndpoints = listOf(ep(tunnelUrl)),
-                bearerToken = "test-token",
+                pairingCode = "test-token",
                 formats = ENGLISH_FORMATS,
             )
         assertTrue(
@@ -80,22 +80,22 @@ class ConnectionInfoCardTest {
     }
 
     @Test
-    fun `copyAll always uses real bearer token`() {
+    fun `copyAll always uses the real pairing code`() {
         val realToken = "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
         val connectionString =
             buildConnectionString(
                 serverUrl = "http://127.0.0.1:8080/mcp",
                 tunnelEndpoints = emptyList(),
-                bearerToken = realToken,
+                pairingCode = realToken,
                 formats = ENGLISH_FORMATS,
             )
         assertTrue(
-            connectionString.contains("Bearer Token: $realToken"),
-            "Connection string should contain the real bearer token",
+            connectionString.contains("Pairing Code: $realToken"),
+            "Connection string should contain the real pairing code",
         )
         assertFalse(
             connectionString.contains("********"),
-            "Connection string should never contain masked token",
+            "Connection string should never contain a mask",
         )
     }
 
@@ -105,11 +105,11 @@ class ConnectionInfoCardTest {
             buildConnectionString(
                 serverUrl = "http://127.0.0.1:8080/mcp",
                 tunnelEndpoints = emptyList(),
-                bearerToken = "test-token-123",
+                pairingCode = "test-token-123",
                 formats = ENGLISH_FORMATS,
             )
         assertEquals(
-            "URL: http://127.0.0.1:8080/mcp\nBearer Token: test-token-123",
+            "URL: http://127.0.0.1:8080/mcp\nPairing Code: test-token-123",
             connectionString,
         )
     }
@@ -120,13 +120,13 @@ class ConnectionInfoCardTest {
             buildConnectionString(
                 serverUrl = "http://127.0.0.1:8080/mcp",
                 tunnelEndpoints = listOf(ep("https://example.trycloudflare.com")),
-                bearerToken = "test-token-123",
+                pairingCode = "test-token-123",
                 formats = ENGLISH_FORMATS,
             )
         assertEquals(
             "URL: http://127.0.0.1:8080/mcp\n" +
                 "Tunnel: https://example.trycloudflare.com/mcp\n" +
-                "Bearer Token: test-token-123",
+                "Pairing Code: test-token-123",
             connectionString,
         )
     }
@@ -137,14 +137,14 @@ class ConnectionInfoCardTest {
             buildConnectionString(
                 serverUrl = "http://127.0.0.1:8080/mcp",
                 tunnelEndpoints = listOf(ep("https://a.example.com"), ep("https://b.example.com", valid = false)),
-                bearerToken = "test-token-123",
+                pairingCode = "test-token-123",
                 formats = ENGLISH_FORMATS,
             )
         assertEquals(
             "URL: http://127.0.0.1:8080/mcp\n" +
                 "Tunnel: https://a.example.com/mcp\n" +
                 "Tunnel: https://b.example.com/mcp\n" +
-                "Bearer Token: test-token-123",
+                "Pairing Code: test-token-123",
             connectionString,
         )
     }
@@ -156,7 +156,7 @@ class ConnectionInfoCardTest {
             buildConnectionString(
                 serverUrl = "http://127.0.0.1:8080/mcp",
                 tunnelEndpoints = listOf(ep(url)),
-                bearerToken = "test-token",
+                pairingCode = "test-token",
                 formats = ENGLISH_FORMATS,
             )
         assertTrue(withTunnel.contains("\nTunnel: $url/mcp"))
@@ -164,7 +164,7 @@ class ConnectionInfoCardTest {
             buildConnectionString(
                 serverUrl = "http://127.0.0.1:8080/mcp",
                 tunnelEndpoints = emptyList(),
-                bearerToken = "test-token",
+                pairingCode = "test-token",
                 formats = ENGLISH_FORMATS,
             )
         assertFalse(withoutTunnel.contains("Tunnel:"))
@@ -176,11 +176,11 @@ class ConnectionInfoCardTest {
             buildConnectionString(
                 serverUrl = "http://127.0.0.1:8080/mcp",
                 tunnelEndpoints = emptyList(),
-                bearerToken = "",
+                pairingCode = "",
                 formats = ENGLISH_FORMATS,
             )
         assertEquals("URL: http://127.0.0.1:8080/mcp", connectionString)
-        assertFalse(connectionString.contains("Bearer Token"))
+        assertFalse(connectionString.contains("Pairing Code"))
     }
 
     @Test
@@ -344,7 +344,7 @@ class ConnectionInfoCardTest {
             buildConnectionString(
                 serverUrl = "https://127.0.0.1:8080/mcp",
                 tunnelEndpoints = listOf(ep(url)),
-                bearerToken = "",
+                pairingCode = "",
                 formats = ENGLISH_FORMATS,
             )
 
@@ -400,10 +400,10 @@ class ConnectionInfoCardTest {
         val endpoint = TunnelEndpoint("https://t.example.com", valid = true)
 
         assertEquals(
-            "Tunnel: https://t.example.com/mcp\nBearer Token: tok",
+            "Tunnel: https://t.example.com/mcp\nPairing Code: tok",
             buildConnectionString(null, listOf(endpoint), "tok", ENGLISH_FORMATS),
         )
-        assertEquals("Bearer Token: tok", buildConnectionString(null, emptyList(), "tok", ENGLISH_FORMATS))
+        assertEquals("Pairing Code: tok", buildConnectionString(null, emptyList(), "tok", ENGLISH_FORMATS))
         assertEquals("", buildConnectionString(null, emptyList(), "", ENGLISH_FORMATS))
     }
 

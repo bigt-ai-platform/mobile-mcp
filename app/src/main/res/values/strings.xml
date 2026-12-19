@@ -972,6 +972,8 @@
     <string name="connection_info_url" translatable="false">URL</string>
     <!-- The bearer token clients use to connect -->
     <string name="connection_info_token">Token</string>
+    <!-- Server tab: label of the single-use pairing code row in the connection card -->
+    <string name="connection_info_pairing_code">Pairing code</string>
     <!-- Button: copies the connection details -->
     <string name="connection_info_copy_all">Copy All</string>
     <!-- Button: shares the connection details -->
@@ -982,6 +984,9 @@
     <string name="connection_text_tunnel">Tunnel: %1$s</string>
     <!-- A line of the text Copy All and Share produce; %1$s is the token -->
     <string name="connection_text_bearer_token">Bearer Token: %1$s</string>
+
+    <!-- A line of the text Copy All and Share produce; %1$s is the pairing code -->
+    <string name="connection_text_pairing_code">Pairing Code: %1$s</string>
 
     <!-- Settings, Storage: folders the AI agent can read and write, and file limits -->
     <string name="storage_locations_description">Add storage locations to enable file operations via MCP tools. Each location grants access to a directory you choose.</string>

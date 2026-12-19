@@ -454,11 +454,13 @@
     <string name="connection_info_ip">Indirizzo IP</string>
     <string name="connection_info_port">Porta</string>
     <string name="connection_info_token">Token</string>
+    <string name="connection_info_pairing_code">Codice di associazione</string>
     <string name="connection_info_copy_all">Copia tutto</string>
     <string name="connection_info_share">Condividi</string>
     <string name="connection_text_url">URL: %1$s</string>
     <string name="connection_text_tunnel">Tunnel: %1$s</string>
     <string name="connection_text_bearer_token">Token di connessione: %1$s</string>
+    <string name="connection_text_pairing_code">Codice di associazione: %1$s</string>
     <string name="storage_locations_description">Aggiungi posizioni di archiviazione per abilitare le operazioni sui file tramite gli strumenti MCP. Ogni posizione concede l\'accesso a una directory scelta da te.</string>
     <string name="storage_location_no_locations">Nessuna posizione di archiviazione aggiunta. Tocca + per aggiungerne una.</string>
     <string name="storage_location_add_button">Aggiungi posizione</string>

@@ -151,10 +151,11 @@ private fun PairingSection(
     val registerCardDismissed by viewModel.registerCardDismissed.collectAsStateWithLifecycle()
     val registerFlow by registerViewModel.flow.collectAsStateWithLifecycle()
     val copiedToClipboardMessage = stringResource(R.string.copied_to_clipboard)
-    if (registerCardDismissed && pairingCode == null) return
+    val pairingCodeClipLabel = stringResource(R.string.connection_info_pairing_code)
     val pairingAllowed =
         (serverConfig.bearerTokenEnabled || serverConfig.oauthEnabled) &&
             serverStatus is ServerStatus.Running
+    if (registerCardDismissed && !pairingAllowed) return
     Column(
         modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -167,10 +168,11 @@ private fun PairingSection(
             flow = registerFlow,
             linkCode = pairingCode?.code,
             ensurePairingCode = pairingViewModel::ensureCode,
+            pairingAllowed = pairingAllowed,
             pairingCode = pairingCode?.takeIf { pairingAllowed },
             onCopyPairingCode = { value ->
                 scope.launch {
-                    clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("Pairing code", value)))
+                    clipboard.setClipEntry(ClipEntry(ClipData.newPlainText(pairingCodeClipLabel, value)))
                     Toast.makeText(context, copiedToClipboardMessage, Toast.LENGTH_SHORT).show()
                 }
             },

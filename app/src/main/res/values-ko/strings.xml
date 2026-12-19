@@ -452,11 +452,13 @@
     <string name="connection_info_ip">IP 주소</string>
     <string name="connection_info_port">포트</string>
     <string name="connection_info_token">토큰</string>
+    <string name="connection_info_pairing_code">페어링 코드</string>
     <string name="connection_info_copy_all">모두 복사</string>
     <string name="connection_info_share">공유</string>
     <string name="connection_text_url">URL: %1$s</string>
     <string name="connection_text_tunnel">터널: %1$s</string>
     <string name="connection_text_bearer_token">Bearer 토큰: %1$s</string>
+    <string name="connection_text_pairing_code">페어링 코드: %1$s</string>
     <string name="storage_locations_description">MCP 도구를 통한 파일 작업을 사용하려면 저장 위치를 추가하세요. 각 위치는 선택한 디렉터리에 대한 액세스 권한을 부여합니다.</string>
     <string name="storage_location_no_locations">추가된 저장 위치가 없습니다. +를 탭하여 추가하세요.</string>
     <string name="storage_location_add_button">저장 위치 추가</string>

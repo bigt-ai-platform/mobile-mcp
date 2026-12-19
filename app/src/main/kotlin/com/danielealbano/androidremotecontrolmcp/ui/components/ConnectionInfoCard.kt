@@ -13,9 +13,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ElevatedCard
@@ -25,20 +24,19 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.danielealbano.androidremotecontrolmcp.R
 import com.danielealbano.androidremotecontrolmcp.data.model.BindingAddress
 import com.danielealbano.androidremotecontrolmcp.data.model.ServerConfig
@@ -46,12 +44,13 @@ import com.danielealbano.androidremotecontrolmcp.data.model.ServerStatus
 import com.danielealbano.androidremotecontrolmcp.data.model.TunnelEndpoint
 import com.danielealbano.androidremotecontrolmcp.data.model.TunnelProviderType
 import com.danielealbano.androidremotecontrolmcp.data.model.TunnelStatus
+import com.danielealbano.androidremotecontrolmcp.mcp.pairing.PairingCode
 import com.danielealbano.androidremotecontrolmcp.services.tunnel.arctunnel.ArcTunnelRenewalState
 import com.danielealbano.androidremotecontrolmcp.ui.theme.AndroidRemoteControlMcpTheme
 import com.danielealbano.androidremotecontrolmcp.ui.theme.WarningAmber
 import com.danielealbano.androidremotecontrolmcp.utils.NetworkUtils
-
-private const val TOKEN_MASK = "********-****-****-****-************"
+import java.text.DateFormat
+import java.util.Date
 
 /**
  * Visual content of the Public URL row when it is shown.
@@ -153,31 +152,31 @@ internal fun connectionServerUrl(
  *
  * @property url The line of the server URL.
  * @property tunnel The line of a tunnel URL.
- * @property bearerToken The line of the bearer token.
+ * @property pairingCode The line of the pairing code.
  */
 internal data class ConnectionStringFormats(
     val url: String,
     val tunnel: String,
-    val bearerToken: String,
+    val pairingCode: String,
 )
 
 /**
  * Builds the Copy-all / Share connection string, its lines written with [formats]. The URL line is included only
  * when there is a [serverUrl]; one tunnel line is included per connected public endpoint in [tunnelEndpoints] (ALL
- * endpoints, including any flagged as invalid; empty when the tunnel is not connected or has no route); the bearer
- * token line is included only when [bearerToken] is non-empty.
+ * endpoints, including any flagged as invalid; empty when the tunnel is not connected or has no route); the pairing
+ * code line is included only when [pairingCode] is non-empty.
  */
 internal fun buildConnectionString(
     serverUrl: String?,
     tunnelEndpoints: List<TunnelEndpoint>,
-    bearerToken: String,
+    pairingCode: String?,
     formats: ConnectionStringFormats,
 ): String =
     buildList {
         serverUrl?.let { add(formats.url.format(it)) }
         tunnelEndpoints.forEach { add(formats.tunnel.format("${it.url}/mcp")) }
-        if (bearerToken.isNotEmpty()) {
-            add(formats.bearerToken.format(bearerToken))
+        if (!pairingCode.isNullOrEmpty()) {
+            add(formats.pairingCode.format(pairingCode))
         }
     }.joinToString("\n")
 
@@ -188,8 +187,11 @@ fun ConnectionInfoCard(
     ipAddress: String?,
     port: Int,
     httpsEnabled: Boolean,
-    bearerToken: String,
+    pairingAllowed: Boolean,
+    pairingCode: PairingCode?,
     onCopyAll: (String) -> Unit,
+    onCopyPairingCode: (String) -> Unit = {},
+    onRefreshPairingCode: () -> Unit = {},
     tunnelEnabled: Boolean = false,
     serverStatus: ServerStatus = ServerStatus.Stopped,
     tunnelStatus: TunnelStatus = TunnelStatus.Disconnected,
@@ -200,11 +202,8 @@ fun ConnectionInfoCard(
     specificAddressRefused: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
-    var showToken by remember { mutableStateOf(false) }
-
     val displayAddress = connectionDisplayAddress(bindingAddress, bindHost, ipAddress, specificAddressRefused)
     val serverUrl = displayAddress?.let { connectionServerUrl(it, port, httpsEnabled) }
-    val displayToken = if (showToken) bearerToken else TOKEN_MASK
 
     val rowContent = tunnelRowContent(tunnelEnabled, serverStatus, tunnelStatus, renewal)
 
@@ -216,7 +215,7 @@ fun ConnectionInfoCard(
     val portLabel = stringResource(R.string.connection_info_port)
     val urlLabel = stringResource(R.string.connection_info_url)
     val publicUrlLabel = stringResource(R.string.remote_access_public_url_label)
-    val tokenLabel = stringResource(R.string.connection_info_token)
+    val pairingCodeLabel = stringResource(R.string.connection_info_pairing_code)
 
     val visibleLabels =
         buildList {
@@ -224,7 +223,7 @@ fun ConnectionInfoCard(
             add(portLabel)
             add(urlLabel)
             if (rowContent != null) add(publicUrlLabel)
-            if (bearerToken.isNotEmpty()) add(tokenLabel)
+            if (pairingAllowed) add(pairingCodeLabel)
         }
     val labelColumnWidth: Dp =
         remember(visibleLabels, labelStyle, density) {
@@ -265,29 +264,13 @@ fun ConnectionInfoCard(
                 }
             }
 
-            if (bearerToken.isNotEmpty()) {
-                ConnectionInfoRow(label = tokenLabel, labelWidth = labelColumnWidth) {
-                    Text(
-                        text = displayToken,
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.weight(1f),
+            if (pairingAllowed) {
+                ConnectionInfoRow(label = pairingCodeLabel, labelWidth = labelColumnWidth) {
+                    PairingCodeRowValue(
+                        code = pairingCode,
+                        onCopy = onCopyPairingCode,
+                        onRefresh = onRefreshPairingCode,
                     )
-                    IconButton(onClick = { showToken = !showToken }) {
-                        Icon(
-                            imageVector =
-                                if (showToken) {
-                                    Icons.Default.VisibilityOff
-                                } else {
-                                    Icons.Default.Visibility
-                                },
-                            contentDescription =
-                                if (showToken) {
-                                    stringResource(R.string.config_token_hide)
-                                } else {
-                                    stringResource(R.string.config_token_show)
-                                },
-                        )
-                    }
                 }
             }
 
@@ -297,12 +280,12 @@ fun ConnectionInfoCard(
                 buildConnectionString(
                     serverUrl = serverUrl,
                     tunnelEndpoints = (rowContent as? TunnelRowContent.Connected)?.endpoints ?: emptyList(),
-                    bearerToken = bearerToken,
+                    pairingCode = pairingCode?.code,
                     formats =
                         ConnectionStringFormats(
                             url = stringResource(R.string.connection_text_url),
                             tunnel = stringResource(R.string.connection_text_tunnel),
-                            bearerToken = stringResource(R.string.connection_text_bearer_token),
+                            pairingCode = stringResource(R.string.connection_text_pairing_code),
                         ),
                 )
             Row(
@@ -330,6 +313,55 @@ fun ConnectionInfoCard(
                 }
             }
         }
+    }
+}
+
+/** The single-use pairing code with its expiry, or a button that mints one when none is active. */
+@Composable
+private fun RowScope.PairingCodeRowValue(
+    code: PairingCode?,
+    onCopy: (String) -> Unit,
+    onRefresh: () -> Unit,
+) {
+    if (code == null) {
+        Text(
+            text = "—",
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.weight(1f),
+        )
+        IconButton(onClick = onRefresh) {
+            Icon(
+                imageVector = Icons.Default.Refresh,
+                contentDescription = stringResource(R.string.pairing_code_refresh),
+            )
+        }
+        return
+    }
+    Column(modifier = Modifier.weight(1f)) {
+        Text(
+            text = code.code,
+            style = MaterialTheme.typography.bodyMedium,
+            fontFamily = FontFamily.Monospace,
+            letterSpacing = 2.sp,
+        )
+        val timeFormat = remember { DateFormat.getTimeInstance(DateFormat.SHORT) }
+        Text(
+            text = stringResource(R.string.pairing_code_expires, timeFormat.format(Date(code.expiresAtMs))),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    IconButton(onClick = { onCopy(code.code) }) {
+        Icon(
+            imageVector = Icons.Default.ContentCopy,
+            contentDescription = stringResource(R.string.pairing_code_copy),
+        )
+    }
+    IconButton(onClick = onRefresh) {
+        Icon(
+            imageVector = Icons.Default.Refresh,
+            contentDescription = stringResource(R.string.pairing_code_refresh),
+        )
     }
 }
 
@@ -444,7 +476,8 @@ private fun ConnectionInfoCardPreview() {
             ipAddress = "192.168.1.100",
             port = 8080,
             httpsEnabled = false,
-            bearerToken = "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+            pairingAllowed = true,
+            pairingCode = null,
             tunnelEnabled = true,
             serverStatus =
                 ServerStatus.Running(
@@ -459,6 +492,8 @@ private fun ConnectionInfoCardPreview() {
                     providerType = TunnelProviderType.CLOUDFLARE,
                 ),
             onCopyAll = {},
+            onCopyPairingCode = {},
+            onRefreshPairingCode = {},
             onShare = {},
         )
     }

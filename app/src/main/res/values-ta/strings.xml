@@ -453,11 +453,13 @@
     <string name="connection_info_ip">IP முகவரி</string>
     <string name="connection_info_port">போர்ட்</string>
     <string name="connection_info_token">டோக்கன்</string>
+    <string name="connection_info_pairing_code">இணைப்புக் குறியீடு</string>
     <string name="connection_info_copy_all">எல்லாம் நகல்</string>
     <string name="connection_info_share">பகிர்</string>
     <string name="connection_text_url">URL: %1$s</string>
     <string name="connection_text_tunnel">டன்னல்: %1$s</string>
     <string name="connection_text_bearer_token">பியரர் டோக்கன்: %1$s</string>
+    <string name="connection_text_pairing_code">இணைப்புக் குறியீடு: %1$s</string>
     <string name="storage_locations_description">MCP கருவிகள் மூலம் கோப்புச் செயல்பாடுகளை இயக்க, சேமிப்பக இடங்களைச் சேர்க்கவும். ஒவ்வொரு இடமும் நீங்கள் தேர்வுசெய்யும் கோப்பகத்திற்கான அணுகலை வழங்கும்.</string>
     <string name="storage_location_no_locations">சேமிப்பக இடங்கள் எதுவும் சேர்க்கப்படவில்லை. ஒன்றைச் சேர்க்க + என்பதைத் தட்டவும்.</string>
     <string name="storage_location_add_button">சேமிப்பக இடத்தைச் சேர்</string>

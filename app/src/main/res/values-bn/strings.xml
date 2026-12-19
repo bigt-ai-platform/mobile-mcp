@@ -453,11 +453,13 @@
     <string name="connection_info_ip">IP অ্যাড্রেস</string>
     <string name="connection_info_port">পোর্ট</string>
     <string name="connection_info_token">টোকেন</string>
+    <string name="connection_info_pairing_code">পেয়ারিং কোড</string>
     <string name="connection_info_copy_all">সব কপি করুন</string>
     <string name="connection_info_share">শেয়ার করুন</string>
     <string name="connection_text_url">URL: %1$s</string>
     <string name="connection_text_tunnel">টানেল: %1$s</string>
     <string name="connection_text_bearer_token">বেয়ারার টোকেন: %1$s</string>
+    <string name="connection_text_pairing_code">পেয়ারিং কোড: %1$s</string>
     <string name="storage_locations_description">MCP টুলের মাধ্যমে ফাইল সংক্রান্ত কাজ চালু করতে স্টোরেজ লোকেশন যোগ করুন। প্রতিটি লোকেশন আপনার বেছে নেওয়া একটি ডিরেক্টরিতে অ্যাক্সেস দেয়।</string>
     <string name="storage_location_no_locations">কোনও স্টোরেজ লোকেশন যোগ করা হয়নি। যোগ করতে + ট্যাপ করুন।</string>
     <string name="storage_location_add_button">স্টোরেজ লোকেশন যোগ করুন</string>

@@ -453,11 +453,13 @@
     <string name="connection_info_ip">IP पता</string>
     <string name="connection_info_port">पोर्ट</string>
     <string name="connection_info_token">टोकन</string>
+    <string name="connection_info_pairing_code">पेयरिंग कोड</string>
     <string name="connection_info_copy_all">सभी कॉपी करें</string>
     <string name="connection_info_share">शेयर करें</string>
     <string name="connection_text_url">URL: %1$s</string>
     <string name="connection_text_tunnel">टनल: %1$s</string>
     <string name="connection_text_bearer_token">बेयरर टोकन: %1$s</string>
+    <string name="connection_text_pairing_code">पेयरिंग कोड: %1$s</string>
     <string name="storage_locations_description">MCP टूल के ज़रिए फ़ाइल से जुड़े काम करने के लिए स्टोरेज की जगहें जोड़ें. हर जगह आपकी चुनी हुई डायरेक्ट्री का ऐक्सेस देती है.</string>
     <string name="storage_location_no_locations">स्टोरेज की कोई जगह नहीं जोड़ी गई. जोड़ने के लिए + पर टैप करें.</string>
     <string name="storage_location_add_button">स्टोरेज की जगह जोड़ें</string>

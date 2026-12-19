@@ -454,11 +454,13 @@
     <string name="connection_info_ip">Endereço IP</string>
     <string name="connection_info_port">Porta</string>
     <string name="connection_info_token">Token</string>
+    <string name="connection_info_pairing_code">Código de emparelhamento</string>
     <string name="connection_info_copy_all">Copiar tudo</string>
     <string name="connection_info_share">Partilhar</string>
     <string name="connection_text_url">URL: %1$s</string>
     <string name="connection_text_tunnel">Túnel: %1$s</string>
     <string name="connection_text_bearer_token">Token de portador: %1$s</string>
+    <string name="connection_text_pairing_code">Código de emparelhamento: %1$s</string>
     <string name="storage_locations_description">Adicione locais de armazenamento para ativar operações com ficheiros através das ferramentas MCP. Cada local concede acesso a um diretório à sua escolha.</string>
     <string name="storage_location_no_locations">Nenhum local de armazenamento adicionado. Toque em + para adicionar um.</string>
     <string name="storage_location_add_button">Adicionar local de armazenamento</string>

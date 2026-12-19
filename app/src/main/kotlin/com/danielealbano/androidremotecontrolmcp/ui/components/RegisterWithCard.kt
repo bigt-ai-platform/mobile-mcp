@@ -43,6 +43,7 @@ fun RegisterWithSection(
     flow: RegisterFlowState?,
     linkCode: String?,
     ensurePairingCode: () -> String?,
+    pairingAllowed: Boolean,
     pairingCode: PairingCode?,
     onCopyPairingCode: (String) -> Unit,
     onRefreshPairingCode: () -> Unit,
@@ -59,9 +60,10 @@ fun RegisterWithSection(
         } else {
             RegisterLinks.cardState(serverConfig, tunnelStatus, serverStatus, oauthRequired = false)
         }
-    if (registerState != null || pairingCode != null) {
+    if (registerState != null || pairingAllowed) {
         PairingCard(
             registerState = registerState,
+            pairingAllowed = pairingAllowed,
             pairingCode = pairingCode,
             onRegister = onRegister,
             onDismissRegister = onDismiss,

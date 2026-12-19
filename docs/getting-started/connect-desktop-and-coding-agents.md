@@ -1,6 +1,6 @@
 # Connect a desktop or coding agent
 
-Agents that run on your computer, such as Claude Code, reach the server at its tunnel address or through one of the [other ways to reach the server](../guides/remote-access.md), and they connect either with the bearer token shown on the Server tab or, for the agents that support it, by logging in with an approval on the phone, while Claude.ai, ChatGPT, Gemini and Kimi are covered in [connecting an online agent](connect-online-agents.md).
+Agents that run on your computer, such as Claude Code, reach the server at its tunnel address or through one of the [other ways to reach the server](../guides/remote-access.md), and they connect either with the bearer token shown in Settings, Access or, for the agents that support it, by logging in with an approval on the phone, while Claude.ai, ChatGPT, Gemini and Kimi are covered in [connecting an online agent](connect-online-agents.md).
 
 ## Claude Desktop
 
@@ -8,7 +8,7 @@ Claude Desktop gets the phone through the custom connector you add on [Claude.ai
 
 ## Claude Code and agents with a config file
 
-Claude Code and most coding agents read their MCP servers from a config file, such as the `.mcp.json` of Claude Code, where you add the phone with its address and the bearer token, replacing the URL and `YOUR_TOKEN` with the values of the Server tab.
+Claude Code and most coding agents read their MCP servers from a config file, such as the `.mcp.json` of Claude Code, where you add the phone with its address and the bearer token, replacing the URL with the Server tab's address and `YOUR_TOKEN` with the bearer token from Settings, Access.
 
 ```json
 {

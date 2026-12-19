@@ -452,11 +452,13 @@
     <string name="connection_info_ip">IP アドレス</string>
     <string name="connection_info_port">ポート</string>
     <string name="connection_info_token">トークン</string>
+    <string name="connection_info_pairing_code">ペアリングコード</string>
     <string name="connection_info_copy_all">すべてコピー</string>
     <string name="connection_info_share">共有</string>
     <string name="connection_text_url">URL: %1$s</string>
     <string name="connection_text_tunnel">トンネル: %1$s</string>
     <string name="connection_text_bearer_token">署名なしトークン: %1$s</string>
+    <string name="connection_text_pairing_code">ペアリングコード: %1$s</string>
     <string name="storage_locations_description">保存場所を追加すると、MCP ツールでファイル操作ができるようになります。各保存場所では、選択したディレクトリへのアクセスが許可されます。</string>
     <string name="storage_location_no_locations">保存場所が追加されていません。+ をタップして追加してください。</string>
     <string name="storage_location_add_button">保存場所を追加</string>

@@ -48,6 +48,7 @@ import java.util.Date
 @Composable
 internal fun PairingCard(
     registerState: RegisterCardState?,
+    pairingAllowed: Boolean,
     pairingCode: PairingCode?,
     onRegister: (RegisterTarget) -> Unit,
     onDismissRegister: () -> Unit,
@@ -55,9 +56,60 @@ internal fun PairingCard(
     onRefreshCode: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    if (registerState == null && pairingCode == null) return
+    if (registerState == null && !pairingAllowed) return
     ElevatedCard(modifier = modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp)) {
+            if (pairingAllowed) {
+                PairingSectionHeader(
+                    icon = Icons.Default.Key,
+                    title = stringResource(R.string.pairing_code_title),
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = stringResource(R.string.pairing_code_desc),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                if (pairingCode != null) {
+                    Spacer(Modifier.height(12.dp))
+                    Text(
+                        text = pairingCode.code,
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontFamily = FontFamily.Monospace,
+                        letterSpacing = 4.sp,
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    val timeFormat = remember { DateFormat.getTimeInstance(DateFormat.SHORT) }
+                    val expiresAt = timeFormat.format(Date(pairingCode.expiresAtMs))
+                    Text(
+                        text = stringResource(R.string.pairing_code_expires, expiresAt),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Spacer(Modifier.height(8.dp))
+                Row(modifier = Modifier.align(Alignment.End)) {
+                    if (pairingCode != null) {
+                        TextButton(onClick = { onCopyCode(pairingCode.code) }) {
+                            Icon(imageVector = Icons.Default.ContentCopy, contentDescription = null)
+                            Text(
+                                text = stringResource(R.string.pairing_code_copy),
+                                modifier = Modifier.padding(start = 4.dp),
+                            )
+                        }
+                    }
+                    TextButton(onClick = onRefreshCode) {
+                        Icon(imageVector = Icons.Default.Refresh, contentDescription = null)
+                        Text(
+                            text = stringResource(R.string.pairing_code_refresh),
+                            modifier = Modifier.padding(start = 4.dp),
+                        )
+                    }
+                }
+            }
+            if (pairingAllowed && registerState != null) {
+                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
+            }
             if (registerState != null) {
                 PairingSectionHeader(
                     icon = Icons.Default.Link,
@@ -94,53 +146,6 @@ internal fun PairingCard(
                     }
                     TextButton(onClick = onDismissRegister) {
                         Text(text = stringResource(R.string.register_card_dismiss))
-                    }
-                }
-            }
-            if (registerState != null && pairingCode != null) {
-                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
-            }
-            if (pairingCode != null) {
-                PairingSectionHeader(
-                    icon = Icons.Default.Key,
-                    title = stringResource(R.string.pairing_code_title),
-                )
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    text = stringResource(R.string.pairing_code_desc),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(Modifier.height(12.dp))
-                Text(
-                    text = pairingCode.code,
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontFamily = FontFamily.Monospace,
-                    letterSpacing = 4.sp,
-                )
-                Spacer(Modifier.height(4.dp))
-                val timeFormat = remember { DateFormat.getTimeInstance(DateFormat.SHORT) }
-                val expiresAt = timeFormat.format(Date(pairingCode.expiresAtMs))
-                Text(
-                    text = stringResource(R.string.pairing_code_expires, expiresAt),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(Modifier.height(8.dp))
-                Row(modifier = Modifier.align(Alignment.End)) {
-                    TextButton(onClick = { onCopyCode(pairingCode.code) }) {
-                        Icon(imageVector = Icons.Default.ContentCopy, contentDescription = null)
-                        Text(
-                            text = stringResource(R.string.pairing_code_copy),
-                            modifier = Modifier.padding(start = 4.dp),
-                        )
-                    }
-                    TextButton(onClick = onRefreshCode) {
-                        Icon(imageVector = Icons.Default.Refresh, contentDescription = null)
-                        Text(
-                            text = stringResource(R.string.pairing_code_refresh),
-                            modifier = Modifier.padding(start = 4.dp),
-                        )
                     }
                 }
             }
