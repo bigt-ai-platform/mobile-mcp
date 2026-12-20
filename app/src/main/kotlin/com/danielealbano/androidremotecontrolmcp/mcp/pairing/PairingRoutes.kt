@@ -21,6 +21,8 @@ import kotlinx.serialization.Serializable
 data class PairClaimRequest(
     val code: String = "",
     val name: String? = null,
+    @SerialName("dai_did") val daiDid: String? = null,
+    @SerialName("dai_url") val daiUrl: String? = null,
 )
 
 /** Success body of `POST /pair/claim` (token shown once). */
@@ -29,6 +31,7 @@ data class PairClaimResponse(
     val token: String,
     @SerialName("device_id") val deviceId: String,
     val name: String? = null,
+    @SerialName("report_key") val reportKey: String? = null,
 )
 
 /** Error body of `POST /pair/claim`. */
@@ -68,12 +71,27 @@ fun Route.installPairingRoutes(deps: PairingRouteDeps) {
             call.respondPairError(HttpStatusCode.BadRequest, "invalid_request", "code required")
             return@post
         }
+        val daiLink =
+            when (val parsed = DaiClaimLinkParser.parse(body?.daiDid, body?.daiUrl)) {
+                DaiClaimLinkParser.Result.None -> {
+                    null
+                }
+
+                DaiClaimLinkParser.Result.Invalid -> {
+                    call.respondPairError(HttpStatusCode.BadRequest, "invalid_request", "invalid dai link")
+                    return@post
+                }
+
+                is DaiClaimLinkParser.Result.Valid -> {
+                    parsed.link
+                }
+            }
         if (!deps.codeRegistry.consume(code)) {
             deps.serverLog.log(ServerLogEntry.Type.AUTH, R.string.log_pairing_claim_failed, address)
             call.respondPairError(HttpStatusCode.NotFound, "invalid_code", "invalid or expired pairing code")
             return@post
         }
-        val claimed = deps.deviceRepository.claim(body?.name?.take(NAME_MAX), System.currentTimeMillis())
+        val claimed = deps.deviceRepository.claim(body?.name?.take(NAME_MAX), System.currentTimeMillis(), daiLink)
         deps.serverLog.log(
             ServerLogEntry.Type.AUTH,
             R.string.log_device_paired,
@@ -90,6 +108,7 @@ fun Route.installPairingRoutes(deps: PairingRouteDeps) {
                     token = claimed.token,
                     deviceId = claimed.device.id,
                     name = claimed.device.name,
+                    reportKey = claimed.daiReportKey,
                 ),
             ),
             ContentType.Application.Json,
@@ -134,4 +153,5 @@ private fun clientKey(call: ApplicationCall): String {
 
 private const val NAME_MAX = 64
 
-private const val MAX_BODY_BYTES = 4096L
+/** A pair claim may carry the dai DID; ML-DSA did:key values are about 3.5 KB. */
+private const val MAX_BODY_BYTES = 16_384L

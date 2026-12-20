@@ -1,6 +1,8 @@
 package com.danielealbano.androidremotecontrolmcp.data.repository
 
 import com.danielealbano.androidremotecontrolmcp.mcp.pairing.ClaimedDevice
+import com.danielealbano.androidremotecontrolmcp.mcp.pairing.DaiClaimLink
+import com.danielealbano.androidremotecontrolmcp.mcp.pairing.DaiEndpointLink
 import com.danielealbano.androidremotecontrolmcp.mcp.pairing.PairedDevice
 import kotlinx.coroutines.flow.Flow
 
@@ -14,7 +16,11 @@ interface PairedDeviceRepository {
     suspend fun claim(
         name: String?,
         nowMs: Long,
+        daiLink: DaiClaimLink? = null,
     ): ClaimedDevice
+
+    /** Every paired device that has a dai link to report tunnel URL changes to. */
+    suspend fun getDaiLinks(): List<DaiEndpointLink>
 
     /** True when [token] matches a paired device; touches `lastUsedAtMs` (debounced). */
     suspend fun validate(

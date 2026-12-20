@@ -8,6 +8,8 @@ import com.danielealbano.androidremotecontrolmcp.R
 import com.danielealbano.androidremotecontrolmcp.data.model.ServerLogEntry
 import com.danielealbano.androidremotecontrolmcp.di.PairedDevicesDataStore
 import com.danielealbano.androidremotecontrolmcp.mcp.pairing.ClaimedDevice
+import com.danielealbano.androidremotecontrolmcp.mcp.pairing.DaiClaimLink
+import com.danielealbano.androidremotecontrolmcp.mcp.pairing.DaiEndpointLink
 import com.danielealbano.androidremotecontrolmcp.mcp.pairing.PairedDevice
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,7 +26,8 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /** [PairedDeviceRepository] backed by a dedicated Preferences DataStore (`paired_devices`); same
- *  seeded-snapshot + write-through shape as `OAuthClientRepositoryImpl`. Stores token hashes only. */
+ *  seeded-snapshot + write-through shape as `OAuthClientRepositoryImpl`. Stores MCP token hashes
+ *  only; the dai report key of a link-established device is kept so the phone can report its URL. */
 @Singleton
 class PairedDeviceRepositoryImpl
     @Inject
@@ -64,10 +67,12 @@ class PairedDeviceRepositoryImpl
         override suspend fun claim(
             name: String?,
             nowMs: Long,
+            daiLink: DaiClaimLink?,
         ): ClaimedDevice =
             mutex.withLock {
                 seedLocked()
                 val token = randomToken(secureRandom)
+                val reportKey = daiLink?.let { randomToken(secureRandom) }
                 val device =
                     PairedDevice(
                         id = "pd-${UUID.randomUUID()}",
@@ -75,6 +80,9 @@ class PairedDeviceRepositoryImpl
                         tokenSha256 = sha256Hex(token),
                         createdAtMs = nowMs,
                         lastUsedAtMs = nowMs,
+                        daiDid = daiLink?.did,
+                        daiUrl = daiLink?.url,
+                        daiReportKey = reportKey,
                     )
                 val combined = snapshot.value + device
                 val kept =
@@ -85,7 +93,18 @@ class PairedDeviceRepositoryImpl
                         combined
                     }
                 persist(kept)
-                ClaimedDevice(device = device, token = token)
+                ClaimedDevice(device = device, token = token, daiReportKey = reportKey)
+            }
+
+        override suspend fun getDaiLinks(): List<DaiEndpointLink> =
+            mutex.withLock {
+                seedLocked()
+                snapshot.value.mapNotNull { device ->
+                    val did = device.daiDid?.takeIf { it.isNotEmpty() } ?: return@mapNotNull null
+                    val url = device.daiUrl?.takeIf { it.isNotEmpty() } ?: return@mapNotNull null
+                    val reportKey = device.daiReportKey?.takeIf { it.isNotEmpty() } ?: return@mapNotNull null
+                    DaiEndpointLink(deviceId = device.id, did = did, url = url, reportKey = reportKey)
+                }
             }
 
         override suspend fun validate(

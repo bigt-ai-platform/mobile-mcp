@@ -105,6 +105,8 @@ import com.danielealbano.androidremotecontrolmcp.services.storage.StorageLocatio
 import com.danielealbano.androidremotecontrolmcp.services.storage.StorageLocationProviderImpl
 import com.danielealbano.androidremotecontrolmcp.services.tunnel.AndroidCloudflareBinaryResolver
 import com.danielealbano.androidremotecontrolmcp.services.tunnel.CloudflaredBinaryResolver
+import com.danielealbano.androidremotecontrolmcp.services.tunnel.DaiUrlReporter
+import com.danielealbano.androidremotecontrolmcp.services.tunnel.DaiUrlReporterImpl
 import com.danielealbano.androidremotecontrolmcp.services.tunnel.arctunnel.AndroidArcTunnelKeyStore
 import com.danielealbano.androidremotecontrolmcp.services.tunnel.arctunnel.ArcTunnelCtAlerts
 import com.danielealbano.androidremotecontrolmcp.services.tunnel.arctunnel.ArcTunnelCtAlertsImpl
@@ -324,6 +326,11 @@ abstract class ServiceModule {
 
     @Binds
     abstract fun bindCloudflareBinaryResolver(impl: AndroidCloudflareBinaryResolver): CloudflaredBinaryResolver
+
+    /** Binds the reporter that pushes a new tunnel URL to each dai instance this phone is paired with. */
+    @Binds
+    @Singleton
+    abstract fun bindDaiUrlReporter(impl: DaiUrlReporterImpl): DaiUrlReporter
 
     @Binds
     @Singleton

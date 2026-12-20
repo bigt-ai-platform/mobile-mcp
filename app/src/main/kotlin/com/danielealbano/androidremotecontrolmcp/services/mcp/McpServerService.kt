@@ -47,6 +47,7 @@ import com.danielealbano.androidremotecontrolmcp.services.accessibility.ScreenSt
 import com.danielealbano.androidremotecontrolmcp.services.notifications.McpNotificationListenerService
 import com.danielealbano.androidremotecontrolmcp.services.sharing.EphemeralFileLinkService
 import com.danielealbano.androidremotecontrolmcp.services.shell.ShellLifecycle
+import com.danielealbano.androidremotecontrolmcp.services.tunnel.DaiUrlReporter
 import com.danielealbano.androidremotecontrolmcp.services.tunnel.TunnelManager
 import com.danielealbano.androidremotecontrolmcp.ui.MainActivity
 import com.danielealbano.androidremotecontrolmcp.utils.AppListPermissions
@@ -97,6 +98,8 @@ class McpServerService : Service() {
     @Inject lateinit var certificateManager: CertificateManager
 
     @Inject lateinit var tunnelManager: TunnelManager
+
+    @Inject lateinit var daiUrlReporter: DaiUrlReporter
 
     @Inject lateinit var toolRegistration: McpToolRegistration
 
@@ -362,6 +365,9 @@ class McpServerService : Service() {
                                     "Tunnel connected: ${status.endpoints.joinToString { it.url }} " +
                                         "(provider: ${status.providerType})",
                                 )
+                                status.endpoints.firstOrNull { it.valid }?.url?.let { url ->
+                                    coroutineScope.launch { daiUrlReporter.report(url) }
+                                }
                             }
 
                             is TunnelStatus.Error -> {

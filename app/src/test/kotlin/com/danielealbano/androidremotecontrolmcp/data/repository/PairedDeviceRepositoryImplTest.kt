@@ -1,6 +1,7 @@
 package com.danielealbano.androidremotecontrolmcp.data.repository
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import com.danielealbano.androidremotecontrolmcp.mcp.pairing.DaiClaimLink
 import io.mockk.mockk
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -116,5 +117,58 @@ class PairedDeviceRepositoryImplTest {
 
             assertEquals(1, first.size)
             assertEquals("wallet", first.first().name)
+        }
+
+    @Test
+    @DisplayName("claim with a dai link stores it and returns the report key once")
+    fun claimWithDaiLinkStoresLink() =
+        runTest {
+            val repository = repository()
+
+            val claimed =
+                repository.claim(
+                    "wallet",
+                    nowMs = 1_000L,
+                    daiLink = DaiClaimLink(did = "did:key:zDai", url = "https://dai.example/api"),
+                )
+
+            assertEquals(64, claimed.daiReportKey?.length)
+            assertEquals(1, repository.getDaiLinks().size)
+            assertEquals(
+                claimed.daiReportKey,
+                repository.getDaiLinks().single().reportKey,
+            )
+            assertEquals("did:key:zDai", repository.getDaiLinks().single().did)
+            assertEquals("https://dai.example/api", repository.getDaiLinks().single().url)
+            assertEquals(claimed.device.id, repository.getDaiLinks().single().deviceId)
+        }
+
+    @Test
+    @DisplayName("claim without a dai link has no link to report to")
+    fun claimWithoutDaiLinkHasNoLink() =
+        runTest {
+            val repository = repository()
+
+            val claimed = repository.claim("wallet", nowMs = 1_000L)
+
+            assertEquals(null, claimed.daiReportKey)
+            assertTrue(repository.getDaiLinks().isEmpty())
+        }
+
+    @Test
+    @DisplayName("revoking a linked device stops URL reports")
+    fun revokeRemovesDaiLink() =
+        runTest {
+            val repository = repository()
+            val claimed =
+                repository.claim(
+                    "wallet",
+                    nowMs = 1_000L,
+                    daiLink = DaiClaimLink(did = "did:key:zDai", url = "https://dai.example"),
+                )
+
+            repository.revoke(claimed.device.id)
+
+            assertTrue(repository.getDaiLinks().isEmpty())
         }
 }

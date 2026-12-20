@@ -18,7 +18,7 @@ The free E2E tunnel is the default provider: tap Continue when the app asks on f
 
 ## Cloudflare and ngrok
 
-Choose Cloudflare or ngrok as the provider in Settings, Tunnel, where Cloudflare Quick Tunnels need no account and give a random `*.trycloudflare.com` address that lasts as long as the tunnel, a Cloudflare tunnel token gives a fixed hostname, and ngrok needs an account and its authtoken, with a free tier, supports custom domains and runs only on arm64-v8a and x86_64 phones. Both read the traffic, since they end TLS on their own servers, and both forward to a local port of the phone, which the [configuration](configuration.md#tunnel) explains.
+Choose Cloudflare or ngrok as the provider in Settings, Tunnel, where Cloudflare Quick Tunnels need no account and give a random `*.trycloudflare.com` address that lasts as long as the tunnel, a Cloudflare tunnel token gives a fixed hostname, and ngrok needs an account and its authtoken, with a free tier, supports custom domains and runs only on arm64-v8a and x86_64 phones. Both read the traffic, since they end TLS on their own servers, and both forward to a local port of the phone, which the [configuration](configuration.md#tunnel) explains. Restarting the app gives a Quick Tunnel a new address; when the phone was paired with dai using its pairing code (the Pair with bigt.ai action), it reports the new address to dai whenever the tunnel reconnects, so the dai Mobile page updates without pairing again, while a pairing entered with only a URL and a bearer token has to be updated by hand.
 
 ## Tailscale or another VPN
 

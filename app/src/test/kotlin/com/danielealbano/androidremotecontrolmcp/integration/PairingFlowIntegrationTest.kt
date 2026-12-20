@@ -15,6 +15,7 @@ import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
@@ -78,6 +79,107 @@ class PairingFlowIntegrationTest {
                 assertEquals(64, body["token"]!!.jsonPrimitive.content.length)
                 assertEquals("pd-", body["device_id"]!!.jsonPrimitive.content.take(3))
                 assertEquals(1, context.deviceRepository.getDevices().size)
+            }
+        }
+
+    @Test
+    @DisplayName("claim with a dai link returns a report key and stores the link")
+    fun claimWithDaiLinkReturnsReportKey() =
+        runTest {
+            McpIntegrationTestHelper.withPairingTestApplication { context ->
+                val issued = context.codeRegistry.issue()
+
+                val response =
+                    context.httpClient.post("/pair/claim") {
+                        contentType(ContentType.Application.Json)
+                        setBody(
+                            """
+                            {"code":"${issued.code}","name":"wallet",
+                             "dai_did":"did:key:zDai","dai_url":"https://dai.eu.bigt.ai/api/"}
+                            """.trimIndent(),
+                        )
+                    }
+
+                assertEquals(HttpStatusCode.OK, response.status)
+                val body = Json.parseToJsonElement(response.bodyAsText()).jsonObject
+                assertEquals(64, body["report_key"]!!.jsonPrimitive.content.length)
+                val link = context.deviceRepository.getDaiLinks().single()
+                assertEquals("did:key:zDai", link.did)
+                assertEquals("https://dai.eu.bigt.ai/api", link.url)
+                assertEquals(body["report_key"]!!.jsonPrimitive.content, link.reportKey)
+                assertEquals(body["device_id"]!!.jsonPrimitive.content, link.deviceId)
+            }
+        }
+
+    @Test
+    @DisplayName("claim without dai fields has no report key")
+    fun claimWithoutDaiLinkHasNoReportKey() =
+        runTest {
+            McpIntegrationTestHelper.withPairingTestApplication { context ->
+                val issued = context.codeRegistry.issue()
+
+                val response =
+                    context.httpClient.post("/pair/claim") {
+                        contentType(ContentType.Application.Json)
+                        setBody(claimBody(issued.code))
+                    }
+
+                val body = Json.parseToJsonElement(response.bodyAsText()).jsonObject
+                assertNull(body["report_key"])
+                assertEquals(0, context.deviceRepository.getDaiLinks().size)
+            }
+        }
+
+    @Test
+    @DisplayName("an invalid dai link is rejected before the code is spent")
+    fun invalidDaiLinkDoesNotConsumeCode() =
+        runTest {
+            McpIntegrationTestHelper.withPairingTestApplication { context ->
+                val issued = context.codeRegistry.issue()
+                val response =
+                    context.httpClient.post("/pair/claim") {
+                        contentType(ContentType.Application.Json)
+                        setBody(
+                            """
+                            {"code":"${issued.code}","dai_did":"did:key:zDai","dai_url":"http://192.168.1.5:8106"}
+                            """.trimIndent(),
+                        )
+                    }
+
+                assertEquals(HttpStatusCode.BadRequest, response.status)
+                val retry =
+                    context.httpClient.post("/pair/claim") {
+                        contentType(ContentType.Application.Json)
+                        setBody(claimBody(issued.code))
+                    }
+                assertEquals(HttpStatusCode.OK, retry.status)
+            }
+        }
+
+    @Test
+    @DisplayName("a claim with a large ML-DSA did:key fits the body limit")
+    fun claimWithLargeDaiDid() =
+        runTest {
+            McpIntegrationTestHelper.withPairingTestApplication { context ->
+                val issued = context.codeRegistry.issue()
+                val did = "did:key:z" + "A".repeat(3_500)
+
+                val response =
+                    context.httpClient.post("/pair/claim") {
+                        contentType(ContentType.Application.Json)
+                        setBody(
+                            """{"code":"${issued.code}","dai_did":"$did","dai_url":"https://dai.example/api"}""",
+                        )
+                    }
+
+                assertEquals(HttpStatusCode.OK, response.status)
+                assertEquals(
+                    did,
+                    context.deviceRepository
+                        .getDaiLinks()
+                        .single()
+                        .did,
+                )
             }
         }
 
