@@ -24,7 +24,7 @@
 #   S3_ENDPOINT    MinIO endpoint (default https://s3.bigt.ai)
 #   S3_ACCESS_KEY / S3_SECRET_KEY (required)
 #   S3_BUCKET      (default apps — the shared release bucket)
-#   S3_PREFIX      object prefix inside the bucket (default android-remote-control-mcp/apk)
+#   S3_PREFIX      object prefix inside the bucket (default mobile-mcp/apk)
 #   OUT_DIR        local APK dir (default ./out)
 #   MC_IMAGE       minio client image (default quay.io/minio/mc)
 #   PUBLIC_BASE_URL public base the OTA manifest's apk url is built from
@@ -84,7 +84,7 @@ fi
 # SigV4 signatures (including presigned URLs) stay valid.
 S3_ENDPOINT="${S3_ENDPOINT:-https://s3.bigt.ai}"
 S3_BUCKET="${S3_BUCKET:-apps}"
-S3_PREFIX="${S3_PREFIX:-android-remote-control-mcp/apk}"
+S3_PREFIX="${S3_PREFIX:-mobile-mcp/apk}"
 S3_KEY_PREFIX="${S3_PREFIX:+$S3_PREFIX/}"
 OUT_DIR="${OUT_DIR:-$ROOT/out}"
 MC_IMAGE="${MC_IMAGE:-quay.io/minio/mc}"

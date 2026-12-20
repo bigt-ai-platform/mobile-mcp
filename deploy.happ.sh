@@ -20,7 +20,7 @@
 #   S3_ENDPOINT       MinIO endpoint (default https://s3.bigt.ai)
 #   S3_ACCESS_KEY / S3_SECRET_KEY (required for upload)
 #   S3_BUCKET         shared release bucket (default apps)
-#   HAP_S3_PREFIX     object prefix for HAP artifacts (default android-remote-control-mcp/hap)
+#   HAP_S3_PREFIX     object prefix for HAP artifacts (default mobile-mcp/hap)
 #   OUT_DIR           local artifact dir (default ./out)
 #   PUBLIC_BASE_URL   public base for manifest URLs (default $S3_ENDPOINT/$S3_BUCKET)
 #   MANDATORY         true to mark the build mandatory in the manifest (default false)
@@ -72,7 +72,7 @@ fi
 
 S3_ENDPOINT="${S3_ENDPOINT:-https://s3.bigt.ai}"
 S3_BUCKET="${S3_BUCKET:-apps}"
-HAP_S3_PREFIX="${HAP_S3_PREFIX:-android-remote-control-mcp/hap}"
+HAP_S3_PREFIX="${HAP_S3_PREFIX:-mobile-mcp/hap}"
 HAP_S3_KEY_PREFIX="${HAP_S3_PREFIX:+$HAP_S3_PREFIX/}"
 OUT_DIR="${OUT_DIR:-$ROOT/out}"
 PUBLIC_BASE_URL="${PUBLIC_BASE_URL:-${S3_ENDPOINT%/}/$S3_BUCKET}"
