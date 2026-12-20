@@ -54,6 +54,7 @@ info "device"
 info "grant permissions (best effort)"
 "$ADB" shell settings put secure enabled_accessibility_services \
   "${PKG}/com.danielealbano.androidremotecontrolmcp.services.accessibility.McpAccessibilityService" || true
+"$ADB" shell settings put secure accessibility_enabled 1 || true
 "$ADB" shell cmd notification allow_listener \
   "${PKG}/com.danielealbano.androidremotecontrolmcp.services.notifications.McpNotificationListenerService" || true
 

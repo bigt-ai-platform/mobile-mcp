@@ -16,6 +16,7 @@ ADB := adb
 APP_ID := com.danielealbano.androidremotecontrolmcp
 # The gms debug build that `make install` installs (the foss debug build is $(APP_ID).foss.debug).
 APP_ID_DEBUG := $(APP_ID).gms.debug
+APP_ID_TARGET ?= $(APP_ID_DEBUG)
 EMULATOR_NAME := mcp_test_emulator
 EMULATOR_DEVICE := pixel_6
 EMULATOR_API := 34
@@ -190,87 +191,89 @@ lint-fix: ## Auto-fix linting issues
 # Device Management
 # ─────────────────────────────────────────────────────────────────────────────
 
-install: ## Install gms debug APK on connected device/emulator
+install: ## Install gms debug APK and grant device permissions (accessibility enabled)
 	$(GRADLE) installGmsDebug
+	@$(MAKE) --no-print-directory grant-permissions APP_ID_TARGET=$(APP_ID_DEBUG)
 
-install-release: ## Install gms release APK on connected device/emulator
+install-release: ## Install gms release APK and grant device permissions (accessibility enabled)
 	$(GRADLE) installGmsRelease
+	@$(MAKE) --no-print-directory grant-permissions APP_ID_TARGET=$(APP_ID)
 
 uninstall: ## Uninstall app from connected device/emulator
 	$(ADB) uninstall $(APP_ID) 2>/dev/null || true
 	$(ADB) uninstall $(APP_ID_DEBUG) 2>/dev/null || true
 
-grant-permissions: ## Grant permissions via adb (accessibility + notification listener + notifications + camera + microphone + location + media + contacts + calls + calendar)
+grant-permissions: ## Grant permissions via adb (accessibility service + accessibility_enabled + notification listener + notifications + camera + microphone + location + media + contacts + calls + calendar)
 	@echo "=== Granting permissions via adb ==="
 	@echo ""
 	@echo "1. Enabling Accessibility Service..."
 	$(ADB) shell settings put secure enabled_accessibility_services \
-		$(APP_ID_DEBUG)/com.danielealbano.androidremotecontrolmcp.services.accessibility.McpAccessibilityService
+		$(APP_ID_TARGET)/com.danielealbano.androidremotecontrolmcp.services.accessibility.McpAccessibilityService
+	$(ADB) shell settings put secure accessibility_enabled 1
 	@echo "   Done."
 	@echo ""
 	@echo "2. Enabling Notification Listener Service..."
 	$(ADB) shell cmd notification allow_listener \
-		$(APP_ID_DEBUG)/com.danielealbano.androidremotecontrolmcp.services.notifications.McpNotificationListenerService
+		$(APP_ID_TARGET)/com.danielealbano.androidremotecontrolmcp.services.notifications.McpNotificationListenerService
 	@echo "   Done."
 	@echo ""
 	@echo "3. Granting POST_NOTIFICATIONS permission..."
-	$(ADB) shell pm grant $(APP_ID_DEBUG) android.permission.POST_NOTIFICATIONS
+	$(ADB) shell pm grant $(APP_ID_TARGET) android.permission.POST_NOTIFICATIONS
 	@echo "   Done."
 	@echo ""
 	@echo "4. Granting CAMERA permission..."
-	$(ADB) shell pm grant $(APP_ID_DEBUG) android.permission.CAMERA
+	$(ADB) shell pm grant $(APP_ID_TARGET) android.permission.CAMERA
 	@echo "   Done."
 	@echo ""
 	@echo "5. Granting RECORD_AUDIO permission..."
-	$(ADB) shell pm grant $(APP_ID_DEBUG) android.permission.RECORD_AUDIO
+	$(ADB) shell pm grant $(APP_ID_TARGET) android.permission.RECORD_AUDIO
 	@echo "   Done."
 	@echo ""
 	@echo "6. Granting ACCESS_FINE_LOCATION permission..."
-	$(ADB) shell pm grant $(APP_ID_DEBUG) android.permission.ACCESS_FINE_LOCATION
+	$(ADB) shell pm grant $(APP_ID_TARGET) android.permission.ACCESS_FINE_LOCATION
 	@echo "   Done."
 	@echo ""
 	@echo "7. Granting ACCESS_COARSE_LOCATION permission..."
-	$(ADB) shell pm grant $(APP_ID_DEBUG) android.permission.ACCESS_COARSE_LOCATION
+	$(ADB) shell pm grant $(APP_ID_TARGET) android.permission.ACCESS_COARSE_LOCATION
 	@echo "   Done."
 	@echo ""
 	@echo "8. Granting ACCESS_BACKGROUND_LOCATION permission..."
-	$(ADB) shell pm grant $(APP_ID_DEBUG) android.permission.ACCESS_BACKGROUND_LOCATION
+	$(ADB) shell pm grant $(APP_ID_TARGET) android.permission.ACCESS_BACKGROUND_LOCATION
 	@echo "   Done."
 	@echo ""
 	@echo "9. Granting READ_MEDIA_IMAGES permission..."
-	$(ADB) shell pm grant $(APP_ID_DEBUG) android.permission.READ_MEDIA_IMAGES
+	$(ADB) shell pm grant $(APP_ID_TARGET) android.permission.READ_MEDIA_IMAGES
 	@echo "   Done."
 	@echo ""
 	@echo "10. Granting READ_MEDIA_VIDEO permission..."
-	$(ADB) shell pm grant $(APP_ID_DEBUG) android.permission.READ_MEDIA_VIDEO
+	$(ADB) shell pm grant $(APP_ID_TARGET) android.permission.READ_MEDIA_VIDEO
 	@echo "   Done."
 	@echo ""
 	@echo "11. Granting READ_MEDIA_AUDIO permission..."
-	$(ADB) shell pm grant $(APP_ID_DEBUG) android.permission.READ_MEDIA_AUDIO
+	$(ADB) shell pm grant $(APP_ID_TARGET) android.permission.READ_MEDIA_AUDIO
 	@echo "   Done."
 	@echo ""
 	@echo "12. Granting READ_CONTACTS and WRITE_CONTACTS permissions..."
-	$(ADB) shell pm grant $(APP_ID_DEBUG) android.permission.READ_CONTACTS
-	$(ADB) shell pm grant $(APP_ID_DEBUG) android.permission.WRITE_CONTACTS
+	$(ADB) shell pm grant $(APP_ID_TARGET) android.permission.READ_CONTACTS
+	$(ADB) shell pm grant $(APP_ID_TARGET) android.permission.WRITE_CONTACTS
 	@echo "   Done."
 	@echo ""
 	@echo "13. Granting the calls permissions (READ_PHONE_STATE, CALL_PHONE, ANSWER_PHONE_CALLS, READ_CALL_LOG, READ_PHONE_NUMBERS)..."
-	$(ADB) shell pm grant $(APP_ID_DEBUG) android.permission.READ_PHONE_STATE
-	$(ADB) shell pm grant $(APP_ID_DEBUG) android.permission.CALL_PHONE
-	$(ADB) shell pm grant $(APP_ID_DEBUG) android.permission.ANSWER_PHONE_CALLS
-	$(ADB) shell pm grant $(APP_ID_DEBUG) android.permission.READ_CALL_LOG
-	$(ADB) shell pm grant $(APP_ID_DEBUG) android.permission.READ_PHONE_NUMBERS
+	$(ADB) shell pm grant $(APP_ID_TARGET) android.permission.READ_PHONE_STATE
+	$(ADB) shell pm grant $(APP_ID_TARGET) android.permission.CALL_PHONE
+	$(ADB) shell pm grant $(APP_ID_TARGET) android.permission.ANSWER_PHONE_CALLS
+	$(ADB) shell pm grant $(APP_ID_TARGET) android.permission.READ_CALL_LOG
+	$(ADB) shell pm grant $(APP_ID_TARGET) android.permission.READ_PHONE_NUMBERS
 	@echo "   Done."
 	@echo ""
 	@echo "14. Granting READ_CALENDAR and WRITE_CALENDAR permissions..."
-	$(ADB) shell pm grant $(APP_ID_DEBUG) android.permission.READ_CALENDAR
-	$(ADB) shell pm grant $(APP_ID_DEBUG) android.permission.WRITE_CALENDAR
+	$(ADB) shell pm grant $(APP_ID_TARGET) android.permission.READ_CALENDAR
+	$(ADB) shell pm grant $(APP_ID_TARGET) android.permission.WRITE_CALENDAR
 	@echo "   Done."
 	@echo ""
 
 # Note: start-server defaults to the debug application ID (APP_ID_DEBUG).
 # To launch the release build, use: make start-server APP_ID_TARGET=$(APP_ID)
-APP_ID_TARGET ?= $(APP_ID_DEBUG)
 
 start-server: ## Launch MainActivity on device (debug build by default)
 	$(ADB) shell am start -n $(APP_ID_TARGET)/$(APP_ID).ui.MainActivity
