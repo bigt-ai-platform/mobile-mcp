@@ -195,6 +195,13 @@ d_stop_server() {
     d_force_stop
   fi
 }
+d_configure_local() {
+  d_shell am broadcast -a com.danielealbano.androidremotecontrolmcp.ADB_CONFIGURE \
+    -n "$PKG/com.danielealbano.androidremotecontrolmcp.services.mcp.AdbConfigReceiver" \
+    --ez tunnel_enabled false --ez bearer_token_enabled true --ez oauth_enabled true \
+    --ez tool_call_indicator_enabled false --ei port "$DEVICE_PORT" \
+    --es binding_address 127.0.0.1 >/dev/null 2>&1 || true
+}
 
 # ── Resolve package + APK ───────────────────────────────────────────────────
 if [ "$TRANSPORT" = hdc ]; then
@@ -264,10 +271,10 @@ pass "installed $PKG"
 
 info "grant access + configure for local adb forward"
 if [ "$TRANSPORT" = adb ]; then
+  d_shell input keyevent KEYCODE_WAKEUP >/dev/null 2>&1 || true
+  d_shell wm dismiss-keyguard >/dev/null 2>&1 || true
   SERVICE="$PKG/com.danielealbano.androidremotecontrolmcp.services.accessibility.McpAccessibilityService"
   LISTENER="$PKG/com.danielealbano.androidremotecontrolmcp.services.notifications.McpNotificationListenerService"
-  d_shell settings put secure enabled_accessibility_services "$SERVICE" >/dev/null 2>&1 || true
-  d_shell settings put secure accessibility_enabled 1 >/dev/null 2>&1 || true
   d_shell cmd notification allow_listener "$LISTENER" >/dev/null 2>&1 || \
     d_shell settings put secure enabled_notification_listeners "$LISTENER" >/dev/null 2>&1 || true
   for perm in android.permission.POST_NOTIFICATIONS android.permission.CAMERA \
@@ -276,13 +283,21 @@ if [ "$TRANSPORT" = adb ]; then
     d_shell pm grant "$PKG" "$perm" >/dev/null 2>&1 || true
   done
   # local pairing uses the adb forward, so keep the tunnel out of the way
-  d_shell am broadcast -a com.danielealbano.androidremotecontrolmcp.ADB_CONFIGURE \
-    -n "$PKG/com.danielealbano.androidremotecontrolmcp.services.mcp.AdbConfigReceiver" \
-    --ez tunnel_enabled false --ez bearer_token_enabled true --ez oauth_enabled true \
-    --ez tool_call_indicator_enabled false --ei port "$DEVICE_PORT" \
-    --es binding_address 127.0.0.1 >/dev/null 2>&1 || true
-  enabled_setting="$(d_shell settings get secure enabled_accessibility_services 2>/dev/null | tr -d '\r' || true)"
-  if printf '%s' "$enabled_setting" | grep -q "$PKG/"; then
+  d_configure_local
+  # A freshly installed app can race the secure-settings write (especially while the screen is off), so retry.
+  enabled_setting=""
+  accessibility_enabled=""
+  for _ in 1 2 3; do
+    d_shell settings put secure enabled_accessibility_services "$SERVICE" >/dev/null 2>&1 || true
+    d_shell settings put secure accessibility_enabled 1 >/dev/null 2>&1 || true
+    enabled_setting="$(d_shell settings get secure enabled_accessibility_services 2>/dev/null | tr -d '\r' || true)"
+    accessibility_enabled="$(d_shell settings get secure accessibility_enabled 2>/dev/null | tr -d '\r' || true)"
+    if printf '%s' "$enabled_setting" | grep -q "$PKG/" && [ "$accessibility_enabled" = 1 ]; then
+      break
+    fi
+    sleep 1
+  done
+  if printf '%s' "$enabled_setting" | grep -q "$PKG/" && [ "$accessibility_enabled" = 1 ]; then
     pass "accessibility service enabled"
   else
     warn "could not enable accessibility via adb (device may require manual Settings grants)"
@@ -298,6 +313,10 @@ out="$(d_start_main 2>&1 || true)"
 printf '%s\n' "$out" | tail -3 | sed 's/^/  /'
 sleep 2
 if [ "$TRANSPORT" = adb ]; then
+  # A fresh install opens the first-run free-E2E-tunnel dialog before the broadcast above is
+  # handled; the same config while the app is foregrounded clears it for local pairing.
+  d_configure_local
+  sleep 1
   pid="$(d_shell pidof "$PKG" 2>/dev/null | tr -d '\r' || true)"
   [ -n "$pid" ] || fail "app process did not start for $PKG"
   pass "app started (pid $pid)"
@@ -372,12 +391,13 @@ info "read pairing code from app UI"
 CODE=""
 if [ "$TRANSPORT" = adb ]; then
   d_shell am start -n "$PKG/com.danielealbano.androidremotecontrolmcp.ui.MainActivity" >/dev/null 2>&1 || true
-  # The pairing code lives on the Settings tab, not the Server tab: tap the middle bottom-nav item.
+  # The pairing code lives in the Server tab's Connection info card: select the left bottom-nav item.
   screen_size="$(d_shell wm size 2>/dev/null | tr -d '\r' | awk '/Override size:/{split($3,a,"x")} /Physical size:/{split($3,b,"x")} END{if (a[1]) print a[1], a[2]; else print b[1], b[2]}')"
   set -- $screen_size
   W="${1:-1080}"
   H="${2:-2412}"
-  d_shell input tap $((W / 2)) $((H - H / 20)) >/dev/null 2>&1 || true
+  sleep 1
+  d_shell input tap $((W / 6)) $((H - H / 20)) >/dev/null 2>&1 || true
   sleep 1
   d_shell input swipe 540 800 540 2000 200 >/dev/null 2>&1 || true
   d_shell input swipe 540 800 540 2000 200 >/dev/null 2>&1 || true
