@@ -35,8 +35,18 @@
 # Reflection / JCA providers
 # ---------------------------------------------------------------------------
 
-# BouncyCastle is used through the JCA provider, which instantiates algorithm classes by name.
--keep class org.bouncycastle.** { *; }
+# BouncyCastle is used only through the JCA provider for X.509 self-signed certificates and
+# PKCS#10 CSRs: keep the provider and the algorithm factory its tables load by name. The rest
+# (the post-quantum, symmetric and CMS trees, tens of thousands of classes) is unreachable and
+# left to R8; keeping all of it made the release build spend minutes optimizing dead classes.
+-keep class org.bouncycastle.jce.provider.BouncyCastleProvider { *; }
+# The provider loads each algorithm family's `$Mappings` class reflectively (`X509$Mappings`
+# registers CertificateFactory.X.509), so those loaders must survive even though the algorithms
+# they name only need to survive when actually requested.
+-keep class org.bouncycastle.jcajce.provider.**$Mappings { *; }
+-keep class org.bouncycastle.jcajce.provider.asymmetric.x509.** { *; }
+-keep class org.bouncycastle.jcajce.provider.config.** { *; }
+-keep class org.bouncycastle.jcajce.provider.util.** { *; }
 -dontwarn org.bouncycastle.**
 
 # Jackson is pulled by java-jwt (JWT payload binding) and is instantiated via ServiceLoader.

@@ -291,6 +291,9 @@ android {
     lint {
         // QUERY_ALL_PACKAGES is required for app management tools (list/launch/force-stop)
         disable += "QueryAllPackagesPermission"
+        // Release assemble otherwise runs lintVital (~4 min) beside R8 and starves it of CPU; the
+        // repo's lint gate is ktlint/detekt (make lint) and every release build is smoke-tested.
+        checkReleaseBuilds = false
     }
 
     packaging {
