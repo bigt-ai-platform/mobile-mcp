@@ -390,6 +390,8 @@ fi
 info "read pairing code from app UI"
 CODE=""
 if [ "$TRANSPORT" = adb ]; then
+  d_shell input keyevent KEYCODE_WAKEUP >/dev/null 2>&1 || true
+  d_shell wm dismiss-keyguard >/dev/null 2>&1 || true
   d_shell am start -n "$PKG/com.danielealbano.androidremotecontrolmcp.ui.MainActivity" >/dev/null 2>&1 || true
   # The pairing code lives in the Server tab's Connection info card: select the left bottom-nav item.
   screen_size="$(d_shell wm size 2>/dev/null | tr -d '\r' | awk '/Override size:/{split($3,a,"x")} /Physical size:/{split($3,b,"x")} END{if (a[1]) print a[1], a[2]; else print b[1], b[2]}')"
@@ -404,6 +406,8 @@ if [ "$TRANSPORT" = adb ]; then
   for _ in $(seq 1 12); do
     focus="$(d_shell dumpsys window 2>/dev/null | grep -m1 -E 'mCurrentFocus|mFocusedApp' || true)"
     if ! printf '%s' "$focus" | grep -q "$PKG"; then
+      d_shell input keyevent KEYCODE_WAKEUP >/dev/null 2>&1 || true
+      d_shell wm dismiss-keyguard >/dev/null 2>&1 || true
       d_shell input keyevent KEYCODE_BACK >/dev/null 2>&1 || true
       d_shell am start -n "$PKG/com.danielealbano.androidremotecontrolmcp.ui.MainActivity" >/dev/null 2>&1 || true
       sleep 2
